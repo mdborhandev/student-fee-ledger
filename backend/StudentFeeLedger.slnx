@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StudentFeeLedger.Api/StudentFeeLedger.Api.csproj" />
+  </Folder>
+</Solution>

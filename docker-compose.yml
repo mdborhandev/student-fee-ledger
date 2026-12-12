@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sfl-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sfl
+      POSTGRES_PASSWORD: sfl_password
+      POSTGRES_DB: student_fee_ledger
+    ports:
+      - "5432:5432"
+    volumes:
+      - sfl_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sfl -d student_fee_ledger"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: sfl-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - sfl_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sfl_pg_data:
+  sfl_redis_data:
