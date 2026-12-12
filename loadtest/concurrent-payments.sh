@@ -26,6 +26,9 @@ command -v curl >/dev/null || { echo "curl is required"; exit 1; }
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
 
+# Unique per run so idempotency keys never collide with an earlier run.
+RUN_ID="$(date +%s%N)"
+
 echo "Load test against $BASE_URL"
 echo "  concurrency=$CONCURRENCY  due=$DUE  amount-per-request=$AMOUNT"
 echo
@@ -46,14 +49,14 @@ STUDENT_ID=$(echo "$STUDENT" | jq -r .id)
 echo "Branch=$BRANCH_CODE  Student=$STUDENT_ID  Payable=$(echo "$STUDENT" | jq -r .totalPayable)"
 echo
 
-export BASE_URL BRANCH_ID STUDENT_ID TMPDIR AMOUNT
+export BASE_URL BRANCH_ID STUDENT_ID TMPDIR AMOUNT RUN_ID
 
 START=$(date +%s.%N)
 seq 1 "$CONCURRENCY" | xargs -P "$CONCURRENCY" -I{} bash -c '
   curl -s -o "$TMPDIR/resp_{}.json" -w "%{http_code}\n" -m 30 \
     -X POST "$BASE_URL/students/$STUDENT_ID/payments" \
     -H "Content-Type: application/json" \
-    -d "{\"amount\":$AMOUNT,\"branchId\":\"$BRANCH_ID\",\"idempotencyKey\":\"load-{}\"}"
+    -d "{\"amount\":$AMOUNT,\"branchId\":\"$BRANCH_ID\",\"idempotencyKey\":\"load-$RUN_ID-{}\"}"
 ' > "$TMPDIR/codes.txt"
 END=$(date +%s.%N)
 
