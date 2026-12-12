@@ -48,8 +48,7 @@ student-fee-ledger/
 ├── docker-compose.yml              # Postgres + Redis for local development
 ├── .env.example                    # backend + infra environment variables
 ├── README.md
-├── DECISIONS.md
-└── AI_USAGE.md
+└── DECISIONS.md
 ```
 
 ---
